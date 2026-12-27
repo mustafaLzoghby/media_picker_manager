@@ -1,6 +1,7 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 import '../config/super_media_picker_config.dart';
@@ -19,44 +20,51 @@ typedef SuperMediaDelete = void Function(String id);
 typedef SuperMediaDeleteAll = void Function(List<String> ids);
 typedef SuperMediaError = void Function(SuperMediaValidationError error);
 typedef SuperMediaDeleteRequest = Future<bool> Function(SuperMediaItem item);
-typedef SuperMediaDeleteConfirmation =
-    Future<bool> Function(BuildContext context, SuperMediaItem item);
+typedef SuperMediaDeleteConfirmation = Future<bool> Function(
+  BuildContext context,
+  SuperMediaItem item,
+);
 typedef SuperMediaReordered = void Function(List<String> orderedIds);
 typedef SuperMediaPickerFailure = void Function(Object error, StackTrace stack);
-typedef SuperMediaValidator =
-    SuperMediaValidationError? Function(
-      SuperMediaItem item,
-      List<SuperMediaItem> currentItems,
-    );
-typedef SuperMediaItemBuilder =
-    Widget Function(
-      BuildContext context,
-      SuperMediaItem item,
-      int index,
-      VoidCallback remove,
-    );
+typedef SuperMediaValidator = SuperMediaValidationError? Function(
+  SuperMediaItem item,
+  List<SuperMediaItem> currentItems,
+);
+typedef SuperMediaItemBuilder = Widget Function(
+  BuildContext context,
+  SuperMediaItem item,
+  int index,
+  VoidCallback remove,
+);
 
-typedef SuperMediaAddButtonBuilder =
-    Widget Function(BuildContext context, VoidCallback openPicker);
-typedef SuperMediaPickerErrorBuilder =
-    Widget Function(BuildContext context, Object error, VoidCallback retry);
-typedef SuperMediaContainerBuilder =
-    Widget Function(BuildContext context, Widget child);
-typedef SuperMediaPreviewBuilder =
-    Widget Function(BuildContext context, SuperMediaItem item);
-typedef SuperMediaItemFrameBuilder =
-    Widget Function(
-      BuildContext context,
-      SuperMediaItem item,
-      int index,
-      Widget child,
-    );
-typedef SuperMediaSourceOptionBuilder =
-    Widget Function(
-      BuildContext context,
-      SuperMediaPickerOption option,
-      VoidCallback select,
-    );
+typedef SuperMediaAddButtonBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback openPicker,
+);
+typedef SuperMediaPickerErrorBuilder = Widget Function(
+  BuildContext context,
+  Object error,
+  VoidCallback retry,
+);
+typedef SuperMediaContainerBuilder = Widget Function(
+  BuildContext context,
+  Widget child,
+);
+typedef SuperMediaPreviewBuilder = Widget Function(
+  BuildContext context,
+  SuperMediaItem item,
+);
+typedef SuperMediaItemFrameBuilder = Widget Function(
+  BuildContext context,
+  SuperMediaItem item,
+  int index,
+  Widget child,
+);
+typedef SuperMediaSourceOptionBuilder = Widget Function(
+  BuildContext context,
+  SuperMediaPickerOption option,
+  VoidCallback select,
+);
 
 /// One source action displayed by the built-in bottom sheet or dialog.
 class SuperMediaPickerOption {
@@ -409,49 +417,47 @@ class _SuperMediaPickerState<T extends Object>
     if (config.sourcePresentation == SuperMediaSourcePresentation.dialog) {
       return showDialog<SuperMediaPickerOption>(
         context: context,
-        builder:
-            (dialogContext) => Directionality(
-              textDirection: _textDirection(context),
-              child: AlertDialog(
-                title: Text(_text(context).chooseSource),
-                content: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    for (final option in options)
-                      _buildDialogOption(dialogContext, option),
-                  ],
-                ),
-              ),
+        builder: (dialogContext) => Directionality(
+          textDirection: _textDirection(context),
+          child: AlertDialog(
+            title: Text(_text(context).chooseSource),
+            content: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final option in options)
+                  _buildDialogOption(dialogContext, option),
+              ],
             ),
+          ),
+        ),
       );
     }
     return showModalBottomSheet<SuperMediaPickerOption>(
       context: context,
       showDragHandle: true,
-      builder:
-          (sheetContext) => Directionality(
-            textDirection: _textDirection(context),
-            child: SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final option in options)
-                    widget.sourceOptionBuilder?.call(
-                          sheetContext,
-                          option,
-                          () => Navigator.pop(sheetContext, option),
-                        ) ??
-                        ListTile(
-                          leading: option.icon,
-                          title: Text(option.label),
-                          onTap: () => Navigator.pop(sheetContext, option),
-                        ),
-                ],
-              ),
-            ),
+      builder: (sheetContext) => Directionality(
+        textDirection: _textDirection(context),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final option in options)
+                widget.sourceOptionBuilder?.call(
+                      sheetContext,
+                      option,
+                      () => Navigator.pop(sheetContext, option),
+                    ) ??
+                    ListTile(
+                      leading: option.icon,
+                      title: Text(option.label),
+                      onTap: () => Navigator.pop(sheetContext, option),
+                    ),
+            ],
           ),
+        ),
+      ),
     );
   }
 
@@ -650,8 +656,9 @@ class _SuperMediaPickerState<T extends Object>
 
   Widget _buildItem(SuperMediaItem item, int index) {
     void remove() => _removeItem(item);
-    final originBuilder =
-        item.isRemote ? widget.remoteItemBuilder : widget.localItemBuilder;
+    final originBuilder = item.isRemote
+        ? widget.remoteItemBuilder
+        : widget.localItemBuilder;
     if (originBuilder != null) {
       return originBuilder(context, item, index, remove);
     }
@@ -668,10 +675,9 @@ class _SuperMediaPickerState<T extends Object>
           widget.config.enableReorder &&
           widget.config.showReorderHandle &&
           _controller.items.length > 1,
-      onPreview:
-          widget.config.enablePreview && item.type != SuperMediaType.file
-              ? () => _openPreview(item)
-              : null,
+      onPreview: widget.config.enablePreview && item.type != SuperMediaType.file
+          ? () => _openPreview(item)
+          : null,
     );
     return widget.itemFrameBuilder?.call(context, item, index, defaultTile) ??
         defaultTile;
@@ -686,24 +692,23 @@ class _SuperMediaPickerState<T extends Object>
       confirmed =
           await showDialog<bool>(
             context: context,
-            builder:
-                (dialogContext) => Directionality(
-                  textDirection: _textDirection(context),
-                  child: AlertDialog(
-                    title: Text(_text(context).confirmDeleteTitle),
-                    content: Text(_text(context).confirmDeleteMessage),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(dialogContext, false),
-                        child: Text(_text(context).cancel),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(dialogContext, true),
-                        child: Text(_text(context).delete),
-                      ),
-                    ],
+            builder: (dialogContext) => Directionality(
+              textDirection: _textDirection(context),
+              child: AlertDialog(
+                title: Text(_text(context).confirmDeleteTitle),
+                content: Text(_text(context).confirmDeleteMessage),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: Text(_text(context).cancel),
                   ),
-                ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    child: Text(_text(context).delete),
+                  ),
+                ],
+              ),
+            ),
           ) ??
           false;
     }
@@ -727,15 +732,14 @@ class _SuperMediaPickerState<T extends Object>
   void _openPreview(SuperMediaItem item) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder:
-            (context) =>
-                widget.previewBuilder?.call(context, item) ??
-                SuperMediaPreview(
-                  item: item,
-                  text: _text(context),
-                  locale: _locale(context),
-                  textDirection: _textDirection(context),
-                ),
+        builder: (context) =>
+            widget.previewBuilder?.call(context, item) ??
+            SuperMediaPreview(
+              item: item,
+              text: _text(context),
+              locale: _locale(context),
+              textDirection: _textDirection(context),
+            ),
       ),
     );
   }
@@ -757,8 +761,8 @@ class _SuperMediaPickerState<T extends Object>
     const rtlLanguages = {'ar', 'fa', 'he', 'ur'};
     TextDirection directionFor(Locale locale) =>
         rtlLanguages.contains(locale.languageCode.toLowerCase())
-            ? TextDirection.rtl
-            : TextDirection.ltr;
+        ? TextDirection.rtl
+        : TextDirection.ltr;
 
     if (widget.config.locale != null) {
       return directionFor(widget.config.locale!);
@@ -779,10 +783,9 @@ class _SuperMediaPickerState<T extends Object>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final feedbackWidth =
-            constraints.hasBoundedWidth
-                ? constraints.maxWidth
-                : MediaQuery.sizeOf(context).width;
+        final feedbackWidth = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
         return DragTarget<int>(
           onWillAcceptWithDetails: (details) => details.data != index,
           onAcceptWithDetails: (details) {
@@ -793,30 +796,26 @@ class _SuperMediaPickerState<T extends Object>
               List.unmodifiable(_controller.items.map((item) => item.id)),
             );
           },
-          builder:
-              (context, candidates, rejected) => LongPressDraggable<int>(
-                data: index,
-                feedback: Material(
-                  elevation: 6,
-                  borderRadius: BorderRadius.circular(
-                    widget.config.borderRadius,
-                  ),
-                  child: SizedBox(
-                    width: feedbackWidth,
-                    height:
-                        constraints.hasBoundedHeight
-                            ? constraints.maxHeight
-                            : null,
-                    child: _buildItem(item, index),
-                  ),
-                ),
-                childWhenDragging: Opacity(opacity: 0.35, child: child),
-                child: AnimatedScale(
-                  scale: candidates.isEmpty ? 1 : 0.96,
-                  duration: const Duration(milliseconds: 120),
-                  child: child,
-                ),
+          builder: (context, candidates, rejected) => LongPressDraggable<int>(
+            data: index,
+            feedback: Material(
+              elevation: 6,
+              borderRadius: BorderRadius.circular(widget.config.borderRadius),
+              child: SizedBox(
+                width: feedbackWidth,
+                height: constraints.hasBoundedHeight
+                    ? constraints.maxHeight
+                    : null,
+                child: _buildItem(item, index),
               ),
+            ),
+            childWhenDragging: Opacity(opacity: 0.35, child: child),
+            child: AnimatedScale(
+              scale: candidates.isEmpty ? 1 : 0.96,
+              duration: const Duration(milliseconds: 120),
+              child: child,
+            ),
+          ),
         );
       },
     );
@@ -843,14 +842,12 @@ class _DefaultMediaTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showName =
-        item.isRemote
-            ? config.showRemoteFileName ?? config.showFileName
-            : config.showLocalFileName ?? config.showFileName;
-    final showSize =
-        item.isRemote
-            ? config.showRemoteFileSize ?? config.showFileSize
-            : config.showLocalFileSize ?? config.showFileSize;
+    final showName = item.isRemote
+        ? config.showRemoteFileName ?? config.showFileName
+        : config.showLocalFileName ?? config.showFileName;
+    final showSize = item.isRemote
+        ? config.showRemoteFileSize ?? config.showFileSize
+        : config.showLocalFileSize ?? config.showFileSize;
     return Semantics(
       button: onPreview != null,
       label: onPreview == null ? null : 'Preview ${item.name}',
@@ -999,22 +996,20 @@ class _DefaultMediaTile extends StatelessWidget {
         return Image.network(
           item.url!,
           fit: BoxFit.cover,
-          errorBuilder:
-              (_, _, _) => _fallback(
-                config.icons.brokenImage ??
-                    const Icon(Icons.broken_image_outlined, size: 36),
-              ),
+          errorBuilder: (_, _, _) => _fallback(
+            config.icons.brokenImage ??
+                const Icon(Icons.broken_image_outlined, size: 36),
+          ),
         );
       }
       if (item.path != null) {
         return Image.file(
           File(item.path!),
           fit: BoxFit.cover,
-          errorBuilder:
-              (_, _, _) => _fallback(
-                config.icons.brokenImage ??
-                    const Icon(Icons.broken_image_outlined, size: 36),
-              ),
+          errorBuilder: (_, _, _) => _fallback(
+            config.icons.brokenImage ??
+                const Icon(Icons.broken_image_outlined, size: 36),
+          ),
         );
       }
     }

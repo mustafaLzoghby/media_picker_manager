@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:video_player/video_player.dart';
 
@@ -77,22 +77,19 @@ class _ImagePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image =
-        item.url != null
-            ? Image.network(
-              item.url!,
-              fit: BoxFit.contain,
-              errorBuilder:
-                  (_, _, _) =>
-                      _PreviewError(message: text.unableToDisplayMedia),
-            )
-            : Image.file(
-              File(item.path!),
-              fit: BoxFit.contain,
-              errorBuilder:
-                  (_, _, _) =>
-                      _PreviewError(message: text.unableToDisplayMedia),
-            );
+    final image = item.url != null
+        ? Image.network(
+            item.url!,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) =>
+                _PreviewError(message: text.unableToDisplayMedia),
+          )
+        : Image.file(
+            File(item.path!),
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) =>
+                _PreviewError(message: text.unableToDisplayMedia),
+          );
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -155,63 +152,61 @@ class _VideoPreviewState extends State<_VideoPreview> {
           }
           return ValueListenableBuilder<VideoPlayerValue>(
             valueListenable: _controller,
-            builder:
-                (context, value, _) => Column(
-                  children: [
-                    Expanded(
-                      child: Center(
-                        child: AspectRatio(
-                          aspectRatio:
-                              value.aspectRatio == 0
-                                  ? 16 / 9
-                                  : value.aspectRatio,
-                          child: GestureDetector(
-                            onTap: _togglePlayback,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                VideoPlayer(_controller),
-                                if (!value.isPlaying)
-                                  const Icon(
-                                    Icons.play_circle_fill_rounded,
-                                    color: Colors.white,
-                                    size: 72,
-                                  ),
-                              ],
-                            ),
-                          ),
+            builder: (context, value, _) => Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: value.aspectRatio == 0
+                          ? 16 / 9
+                          : value.aspectRatio,
+                      child: GestureDetector(
+                        onTap: _togglePlayback,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            VideoPlayer(_controller),
+                            if (!value.isPlaying)
+                              const Icon(
+                                Icons.play_circle_fill_rounded,
+                                color: Colors.white,
+                                size: 72,
+                              ),
+                          ],
                         ),
                       ),
                     ),
-                    SafeArea(
-                      top: false,
-                      child: Row(
-                        children: [
-                          IconButton(
-                            color: Colors.white,
-                            onPressed: _togglePlayback,
-                            icon: Icon(
-                              value.isPlaying ? Icons.pause : Icons.play_arrow,
-                            ),
-                          ),
-                          Expanded(
-                            child: VideoProgressIndicator(
-                              _controller,
-                              allowScrubbing: true,
-                              padding: const EdgeInsets.symmetric(vertical: 20),
-                              colors: const VideoProgressColors(
-                                playedColor: Colors.white,
-                                bufferedColor: Colors.white38,
-                                backgroundColor: Colors.white24,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
+                SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      IconButton(
+                        color: Colors.white,
+                        onPressed: _togglePlayback,
+                        icon: Icon(
+                          value.isPlaying ? Icons.pause : Icons.play_arrow,
+                        ),
+                      ),
+                      Expanded(
+                        child: VideoProgressIndicator(
+                          _controller,
+                          allowScrubbing: true,
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          colors: const VideoProgressColors(
+                            playedColor: Colors.white,
+                            bufferedColor: Colors.white38,
+                            backgroundColor: Colors.white24,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),

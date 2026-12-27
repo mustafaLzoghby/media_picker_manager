@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_picker_manager/media_picker_manager.dart';
 
 void main() => runApp(const ExampleApp());
@@ -120,49 +120,47 @@ class _MediaDemoPageState extends State<MediaDemoPage> {
                 showFileSize: true,
                 showRemoteBadge: false,
               ),
-              addButtonBuilder:
-                  (context, openPicker) => DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF5B5FEF), Color(0xFF8B5CF6)],
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: openPicker,
-                        borderRadius: BorderRadius.circular(24),
-                        child: const Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.cloud_upload_outlined,
-                                color: Colors.white,
-                                size: 38,
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Choose an image',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+              addButtonBuilder: (context, openPicker) => DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF5B5FEF), Color(0xFF8B5CF6)],
+                  ),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: openPicker,
+                    borderRadius: BorderRadius.circular(24),
+                    child: const Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.cloud_upload_outlined,
+                            color: Colors.white,
+                            size: 38,
                           ),
-                        ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Choose an image',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                ),
+              ),
               onUploadImage: (path) => setState(() => _image = path),
             ),
           ),
           _ExampleCard(
             title: 'Any typed model',
-            callback:
-                'onDelete: (id) => deleteEndpoint(id)  •  onDeleteAll: (ids) => deleteAllEndpoint(ids)',
+            callback: 'onDelete: (id) => deleteEndpoint(id)  •  onDeleteAll: (ids) => deleteAllEndpoint(ids)',
             value: _summary(_images),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -170,11 +168,10 @@ class _MediaDemoPageState extends State<MediaDemoPage> {
                 SuperImagesPicker<Images>(
                   controller: _imagesController,
                   initialImages: _initialImages,
-                  initialItemMapper:
-                      (image, index) => SuperMediaItem.remote(
-                        id: image.id.toString(),
-                        url: image.image,
-                      ),
+                  initialItemMapper: (image, index) => SuperMediaItem.remote(
+                    id: image.id.toString(),
+                    url: image.image,
+                  ),
                   config: SuperMediaPickerConfig(
                     text: SuperMediaTextConfig(addMedia: 'upload'),
                     crossAxisCount: 4,
@@ -197,10 +194,9 @@ class _MediaDemoPageState extends State<MediaDemoPage> {
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  onPressed:
-                      _imagesController.items.isEmpty
-                          ? null
-                          : _imagesController.deleteAllItems,
+                  onPressed: _imagesController.items.isEmpty
+                      ? null
+                      : _imagesController.deleteAllItems,
                   icon: const Icon(Icons.delete_sweep_outlined),
                   label: const Text('Delete all with controller'),
                 ),
@@ -390,8 +386,7 @@ class _AdvancedExample extends StatelessWidget {
     return const _ExampleCard(
       title: 'Advanced mixed picker',
       callback: 'onChanged: (result) => send(result.addedMediaPaths)',
-      value:
-          'Use this only when you need API items, deletion IDs, or complete configuration.',
+      value: 'Use this only when you need API items, deletion IDs, or complete configuration.',
       child: SuperMediaPicker(
         initialItems: [
           'https://picsum.photos/id/1011/900/600',

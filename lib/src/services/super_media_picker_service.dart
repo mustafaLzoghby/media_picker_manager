@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -7,8 +8,9 @@ import '../enums/media_enums.dart';
 import '../models/super_media_item.dart';
 
 /// Asynchronously processes a selected item before validation and callbacks.
-typedef SuperMediaTransform =
-    Future<SuperMediaItem> Function(SuperMediaItem item);
+typedef SuperMediaTransform = Future<SuperMediaItem> Function(
+  SuperMediaItem item,
+);
 
 /// Opens native image, video, and file pickers and normalizes their results.
 class SuperMediaPickerService {
@@ -50,10 +52,9 @@ class SuperMediaPickerService {
     SuperMediaSource source,
     SuperMediaPickerConfig config,
   ) async {
-    final imageQuality =
-        config.image.preset == SuperMediaImageQuality.original
-            ? null
-            : config.image.quality;
+    final imageQuality = config.image.preset == SuperMediaImageQuality.original
+        ? null
+        : config.image.quality;
     if (source == SuperMediaSource.camera) {
       final x = await _imagePicker.pickImage(
         source: ImageSource.camera,
@@ -115,10 +116,9 @@ class SuperMediaPickerService {
     if (requestedType == SuperMediaType.file &&
         config.file.allowedExtensions.isNotEmpty) {
       fileType = FileType.custom;
-      extensions =
-          config.file.allowedExtensions
-              .map((e) => e.replaceFirst('.', ''))
-              .toList();
+      extensions = config.file.allowedExtensions
+          .map((e) => e.replaceFirst('.', ''))
+          .toList();
     }
     final List<PlatformFile> result;
     if (config.allowsMultipleFor(requestedType)) {
@@ -131,7 +131,7 @@ class SuperMediaPickerService {
         type: fileType,
         allowedExtensions: extensions,
       );
-      result = [if (file != null) file];
+      result = [?file];
     }
     final items = <SuperMediaItem>[];
     for (final file in result.where((file) => file.path != null)) {

@@ -59,8 +59,12 @@ Or add it manually:
 
 ```yaml
 dependencies:
-  media_picker_manager: ^0.1.5
+  media_picker_manager: ^0.2.0
 ```
+
+Version 0.2.0 requires Flutter 3.47+ and Dart 3.13+. Use `MaterialApp`
+from `package:material_ui/material_ui.dart` in your app. See Flutter's
+[Material UI migration guide](https://pub.dev/packages/material_ui#migrating-existing-code-to-this-package).
 
 The package automatically installs `image_picker`, `file_picker`, `cross_file`,
 and `video_player`. Do not add those dependencies manually unless your app uses

@@ -7,8 +7,10 @@ import '../enums/media_enums.dart';
 import '../utils/media_utils.dart';
 
 /// Converts an arbitrary application model into a [SuperMediaItem].
-typedef SuperMediaValueMapper<T extends Object> =
-    SuperMediaItem Function(T value, int index);
+typedef SuperMediaValueMapper<T extends Object> = SuperMediaItem Function(
+  T value,
+  int index,
+);
 
 /// A non-generic mapper retained for dynamically typed integrations.
 typedef SuperMediaItemMapper = SuperMediaValueMapper<Object>;
@@ -237,14 +239,13 @@ class SuperMediaItem {
     final explicitType = _typeFromValue(
       read(const ['type', 'mediatype', 'filetype', 'mime', 'mimetype']),
     );
-    final inferredType =
-        imageValue != null
-            ? SuperMediaType.image
-            : videoValue != null
-            ? SuperMediaType.video
-            : fileValue != null
-            ? SuperMediaType.file
-            : null;
+    final inferredType = imageValue != null
+        ? SuperMediaType.image
+        : videoValue != null
+        ? SuperMediaType.video
+        : fileValue != null
+        ? SuperMediaType.file
+        : null;
     final sizeValue = read(const ['sizebytes', 'filesize', 'size', 'length']);
     final sizeBytes = sizeValue is num ? sizeValue.round() : null;
     final durationValue = read(const ['duration', 'durationms']);
@@ -253,16 +254,18 @@ class SuperMediaItem {
       num milliseconds => Duration(milliseconds: milliseconds.round()),
       _ => null,
     };
-    final thumbnailPath =
-        read(const ['thumbnailpath', 'thumbpath', 'posterpath'])?.toString();
-    final thumbnailUrl =
-        read(const [
-          'thumbnailurl',
-          'thumburl',
-          'posterurl',
-          'previewurl',
-          'poster',
-        ])?.toString();
+    final thumbnailPath = read(const [
+      'thumbnailpath',
+      'thumbpath',
+      'posterpath',
+    ])?.toString();
+    final thumbnailUrl = read(const [
+      'thumbnailurl',
+      'thumburl',
+      'posterurl',
+      'previewurl',
+      'poster',
+    ])?.toString();
     final data = read(const ['data']) ?? originalData;
 
     if (urlValue != null) {
@@ -328,7 +331,7 @@ class SuperMediaItem {
     Iterable<T> items = const [],
     SuperMediaValueMapper<T>? mapper,
   }) {
-    final values = <T>[if (item != null) item, ...items];
+    final values = <T>[?item, ...items];
     final result = <SuperMediaItem>[];
     for (final (index, value) in values.indexed) {
       final media = SuperMediaItem.fromObject(
